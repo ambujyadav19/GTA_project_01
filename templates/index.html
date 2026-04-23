@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Auction Simulator — Game Theory Analysis</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Chart.js -->
+    <script src="/static/js/chart.umd.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- ====== HEADER ====== -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-gavel"></i>
+                <h1>Auction Simulator</h1>
+                <span class="badge">Game Theory</span>
+            </div>
+            <p class="subtitle">A Game Theoretic Analysis of Bidding Strategies</p>
+        </div>
+    </header>
+
+    <!-- ====== MAIN CONTAINER ====== -->
+    <main class="container">
+
+        <!-- ====== CONTROL PANEL ====== -->
+        <section class="panel control-panel">
+            <h2><i class="fas fa-sliders-h"></i> Simulation Controls</h2>
+            
+            <div class="controls-grid">
+                <!-- Auction Type -->
+                <div class="control-group">
+                    <label>Auction Type</label>
+                    <div class="auction-type-selector">
+                        <button class="auction-btn active" data-type="first_price">
+                            <i class="fas fa-lock"></i>
+                            <span>First-Price Sealed</span>
+                        </button>
+                        <button class="auction-btn" data-type="second_price">
+                            <i class="fas fa-trophy"></i>
+                            <span>Second-Price (Vickrey)</span>
+                        </button>
+                        <button class="auction-btn" data-type="english">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>English (Ascending)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Strategies Selection -->
+                <div class="control-group">
+                    <label>Bidding Strategies (select 2-6)</label>
+                    <div class="strategy-checkboxes" id="strategyCheckboxes">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Parameters -->
+                <div class="params-row">
+                    <div class="control-group">
+                        <label for="nBidders">Number of Bidders</label>
+                        <input type="range" id="nBidders" min="2" max="10" value="4" oninput="this.nextElementSibling.textContent=this.value">
+                        <span class="range-value">4</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="nRounds">Simulation Rounds</label>
+                        <input type="range" id="nRounds" min="100" max="5000" value="1000" step="100" oninput="this.nextElementSibling.textContent=this.value">
+                        <span class="range-value">1000</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="valMax">Max Valuation</label>
+                        <input type="range" id="valMax" min="50" max="500" value="100" step="10" oninput="this.nextElementSibling.textContent=this.value">
+                        <span class="range-value">100</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="runSimulation()">
+                        <i class="fas fa-play"></i> Run Simulation
+                    </button>
+                    <button class="btn btn-secondary" onclick="compareAuctions()">
+                        <i class="fas fa-balance-scale"></i> Compare All Auctions
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== LOADING ====== -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Running simulation...</p>
+        </div>
+
+        <!-- ====== THEORY CARD ====== -->
+        <section class="panel theory-panel" id="theoryPanel" style="display:none;">
+            <h2><i class="fas fa-brain"></i> Game Theory Predictions</h2>
+            <div class="theory-grid" id="theoryGrid">
+                <!-- Filled by JS -->
+            </div>
+        </section>
+
+        <!-- ====== RESULTS DASHBOARD ====== -->
+        <section class="results-section" id="resultsSection" style="display:none;">
+            
+            <!-- KPI Cards -->
+            <div class="kpi-row" id="kpiRow">
+                <!-- Filled by JS -->
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="panel chart-panel">
+                    <h3><i class="fas fa-chart-bar"></i> Win Rate by Strategy</h3>
+                    <canvas id="winRateChart"></canvas>
+                </div>
+                <div class="panel chart-panel">
+                    <h3><i class="fas fa-chart-line"></i> Average Profit by Strategy</h3>
+                    <canvas id="profitChart"></canvas>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="panel chart-panel">
+                    <h3><i class="fas fa-chart-area"></i> Revenue Per Round</h3>
+                    <canvas id="revenueChart"></canvas>
+                </div>
+                <div class="panel chart-panel">
+                    <h3><i class="fas fa-chart-pie"></i> Total Profit Distribution</h3>
+                    <canvas id="profitPieChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Detailed Table -->
+            <div class="panel">
+                <h3><i class="fas fa-table"></i> Strategy Comparison Table</h3>
+                <div class="table-wrapper">
+                    <table id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>Strategy</th>
+                                <th>Wins</th>
+                                <th>Win Rate</th>
+                                <th>Avg Bid</th>
+                                <th>Avg Profit (when winning)</th>
+                                <th>Total Profit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sample Rounds -->
+            <div class="panel">
+                <h3><i class="fas fa-list-ol"></i> Sample Auction Rounds</h3>
+                <div class="rounds-container" id="roundsContainer">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== COMPARISON RESULTS ====== -->
+        <section class="results-section" id="comparisonSection" style="display:none;">
+            <div class="panel">
+                <h2><i class="fas fa-balance-scale"></i> Revenue Equivalence Test</h2>
+                <p class="comparison-subtitle">Comparing all 3 auction formats under identical conditions</p>
+                <div class="charts-row">
+                    <div class="chart-panel">
+                        <h3>Average Revenue</h3>
+                        <canvas id="compareRevenueChart"></canvas>
+                    </div>
+                    <div class="chart-panel">
+                        <h3>Efficiency (%)</h3>
+                        <canvas id="compareEfficiencyChart"></canvas>
+                    </div>
+                </div>
+                <div class="comparison-table-wrapper">
+                    <table id="comparisonTable">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>🔒 First-Price</th>
+                                <th>🏆 Second-Price (Vickrey)</th>
+                                <th>⬆️ English</th>
+                                <th>📐 Theory</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== GAME THEORY EXPLAINER ====== -->
+        <section class="panel explainer-panel">
+            <h2><i class="fas fa-graduation-cap"></i> Game Theory Concepts Demonstrated</h2>
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <div class="concept-icon"><i class="fas fa-bullseye"></i></div>
+                    <h4>Nash Equilibrium</h4>
+                    <p>In FPSB, the BNE bid = <code>(n-1)/n × v</code>. No bidder can improve by unilaterally changing strategy.</p>
+                </div>
+                <div class="concept-card">
+                    <div class="concept-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h4>Dominant Strategy</h4>
+                    <p>In Vickrey (2nd price) auctions, truthful bidding is optimal <strong>regardless</strong> of what others do.</p>
+                </div>
+                <div class="concept-card">
+                    <div class="concept-icon"><i class="fas fa-equals"></i></div>
+                    <h4>Revenue Equivalence</h4>
+                    <p>Under IPV + risk-neutral + symmetric bidders, all auction formats yield the <strong>same expected revenue</strong>.</p>
+                </div>
+                <div class="concept-card">
+                    <div class="concept-icon"><i class="fas fa-arrow-down"></i></div>
+                    <h4>Bid Shading</h4>
+                    <p>In pay-your-bid auctions, rational bidders bid <strong>below</strong> their value to maximize expected profit.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ====== FOOTER ====== -->
+    <footer class="footer">
+        <p>🎓 Game Theoretic Analysis of Bidding Strategies in Auctions | Economics Project</p>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

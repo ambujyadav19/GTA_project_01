@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auction Simulator - Game Theory Analysis Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e3a5f;
+            --primary-light: #2c5282;
+            --accent: #d4a843;
+            --accent-light: #f0d78c;
+            --bg: #ffffff;
+            --text: #1a202c;
+            --text-light: #4a5568;
+            --text-muted: #718096;
+            --border: #e2e8f0;
+            --bg-light: #f7fafc;
+            --bg-blue: #ebf4ff;
+            --bg-green: #f0fff4;
+            --bg-yellow: #fffff0;
+            --bg-red: #fff5f5;
+            --bg-purple: #faf5ff;
+            --success: #38a169;
+            --danger: #e53e3e;
+            --warning: #d69e2e;
+            --info: #3182ce;
+            --purple: #805ad5;
+            --pink: #d53f8c;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            line-height: 1.7;
+            background: var(--bg);
+        }
+
+        /* ====== COVER PAGE ====== */
+        .cover-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a365d 0%, #2a4365 30%, #1e3a5f 60%, #1a202c 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            page-break-after: always;
+        }
+
+        .cover-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(212, 168, 67, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(49, 130, 206, 0.1) 0%, transparent 50%);
+        }
+
+        .cover-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .cover-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff, #d4a843);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cover-subtitle {
+            font-size: 1.3rem;
+            font-weight: 300;
+            color: #a0aec0;
+            margin-bottom: 3rem;
+            max-width: 600px;
+        }
+
+        .cover-line {
+            width: 80px;
+            height: 3px;
+            background: var(--accent);
+            margin: 0 auto 2rem;
+        }
+
+        .cover-meta {
+            font-size: 1rem;
+            color: #a0aec0;
+            line-height: 2;
+        }
+
+        .cover-badge {
+            display: inline-block;
+            background: rgba(212, 168, 67, 0.2);
+            border: 1px solid rgba(212, 168, 67, 0.4);
+            color: var(--accent);
+            padding: 0.4rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        .cover-bottom {
+            position: absolute;
+            bottom: 2rem;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #4a5568;
+            font-size: 0.85rem;
+        }
+
+        /* ====== TABLE OF CONTENTS ====== */
+        .toc-page {
+            min-height: 100vh;
+            padding: 4rem 3rem;
+            page-break-after: always;
+        }
+
+        .toc-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .toc-line {
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin-bottom: 2rem;
+        }
+
+        .toc-list {
+            list-style: none;
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: baseline;
+            padding: 0.6rem 0;
+            border-bottom: 1px dotted var(--border);
+            font-size: 1rem;
+        }
+
+        .toc-item.main {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.05rem;
+            padding-top: 1.2rem;
+        }
+
+        .toc-item.sub {
+            padding-left: 2rem;
+            color: var(--text-light);
+        }
+
+        .toc-num {
+            min-width: 40px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .toc-dots {
+            flex: 1;
+            border-bottom: 1px dotted var(--text-muted);
+            margin: 0 0.5rem;
+            min-width: 30px;
+        }
+
+        .toc-page-num {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* ====== CONTENT PAGES ====== */
+        .content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 3rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 2rem 2.5rem;
+            border-radius: 12px;
+            margin: 3rem 0 2rem;
+            page-break-after: avoid;
+        }
+
+        .section-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .section-header p {
+            color: #a0c4e8;
+            font-size: 0.95rem;
+        }
+
+        .section-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            opacity: 0.3;
+            position: absolute;
+            right: 2rem;
+            top: 1rem;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin: 2.5rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin: 2rem 0 0.75rem;
+            page-break-after: avoid;
+        }
+
+        h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin: 1.5rem 0 0.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        /* ====== SPECIAL BOXES ====== */
+        .info-box {
+            background: var(--bg-blue);
+            border-left: 4px solid var(--info);
+            border-radius: 0 8px 8px 0;
+            padding: 1.25rem 1.5rem;
+            margin: 1.5rem 0;
+            page-break-inside: avoid;
+        }
+
+        .info-box.green {
+            background: var(--bg-green);
+            border-left-color: var(--success);
+        }
+
+        .info-box.yellow {
+            background: var(--bg-yellow);
+            border-left-color: var(--warning);
+        }
+
+        .info-box.red {
+            background: var(--bg-red);
+            border-left-color: var(--danger);
+        }
+
+        .info-box.purple {
+            background: var(--bg-purple);
+            border-left-color: var(--purple);
+        }
+
+        .info-box-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box.green .info-box-title { color: var(--success); }
+        .info-box.yellow .info-box-title { color: var(--warning); }
+        .info-box.red .info-box-title { color: var(--danger); }
+        .info-box.purple .info-box-title { color: var(--purple); }
+        .info-box .info-box-title { color: var(--info); }
+
+        /* ====== TABLES ====== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.88rem;
+            page-break-inside: avoid;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 0.65rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:nth-child(even) {
+            background: var(--bg-light);
+        }
+
+        tr:hover {
+            background: var(--bg-blue);
+        }
+
+        /* ====== CODE BLOCKS ====== */
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #edf2f7;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--danger);
+        }
+
+        pre {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            page-break-inside: avoid;
+        }
+
+        /* ====== FORMULA BOX ====== */
+        .formula-box {
+            background: linear-gradient(135deg, #faf5ff, #ebf4ff);
+            border: 2px solid #d6bcfa;
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        .formula-box .formula {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--purple);
+            margin: 0.5rem 0;
+        }
+
+        .formula-box .formula-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ====== STRATEGY CARDS ====== */
+        .strategy-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            page-break-inside: avoid;
+        }
+
+        .strategy-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .strategy-dot-large {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .strategy-card-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        /* ====== BIDDER CHIP (for Round display) ====== */
+        .round-display {
+            background: #1a202c;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            page-break-inside: avoid;
+        }
+
+        .round-header-display {
+            color: var(--info);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .bidder-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 1rem;
+            background: #2d3748;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .bidder-row.winner-row {
+            background: rgba(56, 161, 105, 0.15);
+            border: 1px solid rgba(56, 161, 105, 0.4);
+        }
+
+        .b-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .b-name {
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-width: 140px;
+        }
+
+        .b-vals {
+            color: #a0aec0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .b-won {
+            background: var(--success);
+            color: white;
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* ====== HIGHLIGHT BOX ====== */
+        .highlight-box {
+            background: linear-gradient(135deg, #fffff0, #fefcbf);
+            border: 2px solid var(--warning);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            page-break-inside: avoid;
+        }
+
+        .highlight-box h4 {
+            color: var(--warning);
+            margin-top: 0;
+        }
+
+        /* ====== COMPARISON DIAGRAM ====== */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .comparison-item {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            page-break-inside: avoid;
+        }
+
+        .comparison-item h4 {
+            margin-top: 0;
+            font-size: 0.95rem;
+        }
+
+        /* ====== GLOSSARY ====== */
+        .glossary-item {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            page-break-inside: avoid;
+        }
+
+        .glossary-term {
+            min-width: 120px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .glossary-def {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* ====== PAGE BREAK ====== */
+        .page-break {
+            page-break-before: always;
+        }
+
+        /* ====== PRINT STYLES ====== */
+        @media print {
+            body { font-size: 11pt; }
+            .cover-page { min-height: 100vh; }
+            .content { padding: 1rem 2rem; }
+            .section-header { break-after: avoid; }
+            h2, h3, h4 { break-after: avoid; }
+            table, .info-box, .formula-box, .strategy-card, .round-display { break-inside: avoid; }
+            pre { white-space: pre-wrap; word-wrap: break-word; }
+        }
+
+        @page {
+            margin: 1.5cm;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================ -->
+    <!--               COVER PAGE                     -->
+    <!-- ============================================ -->
+    <div class="cover-page">
+        <div class="cover-content">
+            <div class="cover-icon">⚖️</div>
+            <div class="cover-badge">Game Theory in Economics</div>
+            <h1 class="cover-title">Auction Simulator<br>Game Theory Analysis</h1>
+            <div class="cover-line"></div>
+            <p class="cover-subtitle">
+                A Comprehensive Explanation of Simulation Controls, Bidding Strategies, 
+                Auction Types, and Round-by-Round Analysis
+            </p>
+            <div class="cover-meta">
+                <strong>Project:</strong> Game Theoretic Analysis of Bidding Strategies in Auctions<br>
+                <strong>Subject:</strong> Game Theory in Economics<br>
+                <strong>Document Type:</strong> Technical Explanation & Reference Guide<br>
+            </div>
+        </div>
+        <div class="cover-bottom">
+            Auction Simulator — Game Theory Project Report
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!--            TABLE OF CONTENTS                 -->
+    <!-- ============================================ -->
+    <div class="toc-page">
+        <h1 class="toc-title">Table of Contents</h1>
+        <div class="toc-line"></div>
+
+        <ul class="toc-list">
+            <li class="toc-item main">
+                <span class="toc-num">Part 1</span>
+                Simulation Controls — Complete Explanation
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">1.1</span>
+                Auction Types (First-Price, Vickrey, English)
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">1.2</span>
+                Bidding Strategies (6 Strategies Explained)
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">1.3</span>
+                Simulation Parameters (Bidders, Rounds, Valuation)
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">1.4</span>
+                Action Buttons
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">1.5</span>
+                How All Terms Connect — Summary
+            </li>
+            <li class="toc-item main" style="margin-top: 1rem;">
+                <span class="toc-num">Part 2</span>
+                Round 4 Analysis — Detailed Breakdown
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">2.1</span>
+                What is a "Round"?
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">2.2</span>
+                All 4 Bidders Explained
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">2.3</span>
+                Complete Summary Table
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">2.4</span>
+                Game Theory Lessons from Round 4
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">2.5</span>
+                Glossary of All Symbols
+            </li>
+            <li class="toc-item sub">
+                <span class="toc-num">2.6</span>
+                Viva-Ready Quick Reference
+            </li>
+        </ul>
+    </div>
+
+    <!-- ============================================ -->
+    <!--              PART 1: SIMULATION CONTROLS     -->
+    <!-- ============================================ -->
+    <div class="content">
+
+        <div class="section-header">
+            <h1>Part 1: Simulation Controls</h1>
+            <p>Complete explanation of every term in the control panel</p>
+        </div>
+
+        <!-- ========== AUCTION TYPES ========== -->
+        <h2>1.1 — Auction Types</h2>
+
+        <p>The simulator supports <strong>3 types of auctions</strong>. Each follows different rules about how bids are placed and how the winner pays.</p>
+
+        <!-- FIRST PRICE -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #3182ce;"></span>
+                <h3>🔒 First-Price Sealed Bid Auction</h3>
+            </div>
+
+            <table>
+                <tr><td style="width:180px;"><strong>How it works</strong></td><td>Every bidder writes their bid secretly (sealed). All bids are opened together.</td></tr>
+                <tr><td><strong>Who wins?</strong></td><td>The bidder with the <strong>highest bid</strong> wins.</td></tr>
+                <tr><td><strong>What do they pay?</strong></td><td>The winner pays <strong>their own bid</strong> (the exact amount they wrote).</td></tr>
+                <tr><td><strong>Key strategic insight</strong></td><td>You should <strong>NOT</strong> bid your true valuation! If you bid ₹100 for something you value at ₹100, your profit = ₹0. So rational bidders <strong>"shade"</strong> their bids.</td></tr>
+                <tr><td><strong>Game Theory Term</strong></td><td>Requires <strong>Bayesian Nash Equilibrium (BNE)</strong> to solve — no dominant strategy exists.</td></tr>
+                <tr><td><strong>Real-world example</strong></td><td>Government contract tenders, sealed property auctions, procurement bids</td></tr>
+            </table>
+
+            <div class="formula-box">
+                <div class="formula-label">Optimal Bid Formula</div>
+                <div class="formula">Bid = ((n-1) / n) × Valuation</div>
+                <div class="formula-label">With 4 bidders: Bid = 75% of your value</div>
+            </div>
+        </div>
+
+        <!-- SECOND PRICE / VICKREY -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #d69e2e;"></span>
+                <h3>🏆 Second-Price (Vickrey) Auction</h3>
+            </div>
+
+            <table>
+                <tr><td style="width:180px;"><strong>How it works</strong></td><td>Same as first-price — everyone submits sealed bids secretly.</td></tr>
+                <tr><td><strong>Who wins?</strong></td><td>The bidder with the <strong>highest bid</strong> wins.</td></tr>
+                <tr><td><strong>What do they pay?</strong></td><td>The winner pays the <strong>SECOND highest bid</strong> (not their own!).</td></tr>
+                <tr><td><strong>Key strategic insight</strong></td><td>Truthful bidding (bidding your exact valuation) is a <strong>dominant strategy</strong> — it's the best strategy NO MATTER what others do.</td></tr>
+                <tr><td><strong>Named after</strong></td><td><strong>William Vickrey</strong> (Nobel Prize 1996) who proved this is incentive-compatible.</td></tr>
+                <tr><td><strong>Real-world example</strong></td><td>eBay's proxy bidding system, Google Ads, stamp collector auctions</td></tr>
+            </table>
+
+            <div class="info-box green">
+                <div class="info-box-title">✅ Example</div>
+                <p>You value an item at ₹80. You bid ₹80 (truthful).<br>
+                Other bids: ₹60, ₹50, ₹45.<br>
+                You <strong>WIN</strong> but pay only <strong>₹60</strong> (2nd highest bid).<br>
+                Your profit = ₹80 - ₹60 = <strong>₹20</strong></p>
+            </div>
+        </div>
+
+        <!-- ENGLISH -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #38a169;"></span>
+                <h3>⬆️ English (Ascending) Auction</h3>
+            </div>
+
+            <table>
+                <tr><td style="width:180px;"><strong>How it works</strong></td><td>The price starts low and keeps <strong>rising</strong>. Bidders call out higher bids. When you can't afford more, you <strong>drop out</strong>.</td></tr>
+                <tr><td><strong>Who wins?</strong></td><td>The <strong>last bidder standing</strong> (everyone else has dropped out).</td></tr>
+                <tr><td><strong>What do they pay?</strong></td><td>Approximately the <strong>second-highest valuation</strong> (the price at which the second-to-last bidder dropped out).</td></tr>
+                <tr><td><strong>Key strategic insight</strong></td><td>Stay in until the price reaches your true valuation, then drop out. This is a <strong>dominant strategy</strong>.</td></tr>
+                <tr><td><strong>Equivalence</strong></td><td>Under private values, outcome is same as Vickrey: highest-value bidder wins, pays ≈ 2nd-highest value.</td></tr>
+                <tr><td><strong>Real-world example</strong></td><td>Christie's/Sotheby's art auctions, livestock auctions — the classic "going once, going twice, sold!"</td></tr>
+            </table>
+        </div>
+
+        <!-- ========== BIDDING STRATEGIES ========== -->
+        <h2 class="page-break">1.2 — Bidding Strategies</h2>
+
+        <p>These are the <strong>6 different bidding behaviors</strong> you assign to simulated bidders. Each represents a different approach to the strategic dilemma: <em>"How much should I bid?"</em></p>
+
+        <!-- AGGRESSIVE -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #805ad5;"></span>
+                <h3>🟣 Aggressive Strategy</h3>
+            </div>
+            <table>
+                <tr><td style="width:150px;"><strong>What it does</strong></td><td>Bids <strong>95% of true valuation</strong></td></tr>
+                <tr><td><strong>Behavior</strong></td><td>Almost no bid shading — bids very close to the actual value</td></tr>
+                <tr><td><strong>Consequence</strong></td><td><strong>High win rate</strong> but <strong>very low profit</strong> per win (only 5% margin)</td></tr>
+                <tr><td><strong>When rational</strong></td><td>When winning is more important than profit (must-win situations)</td></tr>
+                <tr><td><strong>GT concept</strong></td><td>Represents <strong>overbidding</strong> — deviates from Nash Equilibrium</td></tr>
+            </table>
+            <pre>Valuation = ₹100 → Bid = ₹95
+If you win: Profit = ₹100 - ₹95 = only ₹5</pre>
+        </div>
+
+        <!-- CONSERVATIVE -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #38a169;"></span>
+                <h3>🟢 Conservative Strategy</h3>
+            </div>
+            <table>
+                <tr><td style="width:150px;"><strong>What it does</strong></td><td>Bids only <strong>60% of true valuation</strong></td></tr>
+                <tr><td><strong>Behavior</strong></td><td>Heavy bid shading — very cautious bidder</td></tr>
+                <tr><td><strong>Consequence</strong></td><td><strong>Low win rate</strong> (often outbid) but <strong>high profit when winning</strong></td></tr>
+                <tr><td><strong>When rational</strong></td><td>When the bidder is very patient or has many other opportunities</td></tr>
+                <tr><td><strong>GT concept</strong></td><td>Represents <strong>underbidding</strong> — sacrifices winning probability for higher surplus</td></tr>
+            </table>
+            <pre>Valuation = ₹100 → Bid = ₹60
+If you win: Profit = ₹100 - ₹60 = ₹40 (great!)
+But you rarely win because others bid higher</pre>
+        </div>
+
+        <!-- RANDOM -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #e53e3e;"></span>
+                <h3>🔴 Random Strategy</h3>
+            </div>
+            <table>
+                <tr><td style="width:150px;"><strong>What it does</strong></td><td>Bids a <strong>random percentage between 50%-100%</strong> of valuation each time</td></tr>
+                <tr><td><strong>Behavior</strong></td><td>Unpredictable — sometimes aggressive, sometimes conservative</td></tr>
+                <tr><td><strong>Consequence</strong></td><td>Mixed results — serves as a <strong>baseline/benchmark</strong></td></tr>
+                <tr><td><strong>When rational</strong></td><td>It's NOT rational — represents <strong>irrational/uninformed</strong> bidders</td></tr>
+                <tr><td><strong>GT concept</strong></td><td>Represents <strong>bounded rationality</strong> — bidders who don't calculate optimal strategies</td></tr>
+            </table>
+        </div>
+
+        <!-- RISK AVERSE -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #d53f8c;"></span>
+                <h3>🩷 Risk Averse Strategy</h3>
+            </div>
+            <table>
+                <tr><td style="width:150px;"><strong>What it does</strong></td><td>Uses <strong>CRRA utility function</strong> (Constant Relative Risk Aversion) with α = 0.5</td></tr>
+                <tr><td><strong>Formula</strong></td><td><code>Bid = ((n-1) / (n-1+α)) × value</code></td></tr>
+                <tr><td><strong>Behavior</strong></td><td>Bids <strong>MORE</strong> than BNE optimal — willing to sacrifice profit for higher chance of winning</td></tr>
+                <tr><td><strong>Consequence</strong></td><td>Higher win rate than BNE, but lower average profit per win</td></tr>
+                <tr><td><strong>GT concept</strong></td><td><strong>Risk aversion</strong> breaks Revenue Equivalence — FPSB generates MORE revenue with risk-averse bidders</td></tr>
+            </table>
+            <pre>With 4 bidders, α = 0.5:
+Shade factor = 3 / (3 + 0.5) = 85.7%
+Valuation = ₹100 → Bid = ₹85.7  (vs. BNE optimal = ₹75)</pre>
+        </div>
+
+        <!-- BNE OPTIMAL -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #d69e2e;"></span>
+                <h3>🟠 BNE Optimal (Shaded)</h3>
+            </div>
+            <table>
+                <tr><td style="width:150px;"><strong>What it does</strong></td><td>Bids according to the <strong>Bayesian Nash Equilibrium</strong> — the mathematically OPTIMAL strategy</td></tr>
+                <tr><td><strong>Formula</strong></td><td><code>Bid = ((n-1) / n) × value</code></td></tr>
+                <tr><td><strong>Why "Shaded"</strong></td><td>"Shading" means bidding BELOW your true value — the "shade" is the gap between value and bid</td></tr>
+                <tr><td><strong>Consequence</strong></td><td>Best long-run expected payoff in first-price auctions</td></tr>
+                <tr><td><strong>GT concept</strong></td><td>This IS the <strong>Nash Equilibrium</strong> — no bidder can improve by unilaterally deviating</td></tr>
+            </table>
+
+            <div class="formula-box">
+                <div class="formula-label">BNE Bidding Function</div>
+                <div class="formula">β(v) = ((n-1) / n) × v</div>
+            </div>
+
+            <pre>With 4 bidders:  Shade = 3/4 = 75%   → Val ₹100 → Bid ₹75
+With 2 bidders:  Shade = 1/2 = 50%   → Val ₹100 → Bid ₹50
+With 10 bidders: Shade = 9/10 = 90%  → Val ₹100 → Bid ₹90
+
+Key: More competition → less shading → bids approach true values</pre>
+        </div>
+
+        <!-- TRUTHFUL -->
+        <div class="strategy-card">
+            <div class="strategy-card-header">
+                <span class="strategy-dot-large" style="background: #3182ce;"></span>
+                <h3>🔵 Truthful Strategy</h3>
+            </div>
+            <table>
+                <tr><td style="width:150px;"><strong>What it does</strong></td><td>Bids <strong>exactly the true valuation</strong> — no shading at all</td></tr>
+                <tr><td><strong>Formula</strong></td><td><code>Bid = value</code> (100%)</td></tr>
+                <tr><td><strong>In FPSB</strong></td><td><strong>BAD strategy</strong> — if you win, profit = 0 always!</td></tr>
+                <tr><td><strong>In Vickrey/English</strong></td><td><strong>DOMINANT STRATEGY</strong> — optimal regardless of what others do</td></tr>
+                <tr><td><strong>GT concept</strong></td><td>Shows the crucial difference between formats — truthful bidding is only optimal in specific mechanisms</td></tr>
+            </table>
+            <pre>First-Price:  Value = ₹100, Bid = ₹100 → Win → Pay ₹100 → Profit = ₹0  😞
+Second-Price: Value = ₹100, Bid = ₹100 → Win → Pay ₹70   → Profit = ₹30 😊</pre>
+        </div>
+
+        <!-- ========== PARAMETERS ========== -->
+        <h2 class="page-break">1.3 — Simulation Parameters</h2>
+
+        <div class="strategy-card">
+            <h3>📊 Number of Bidders (Set to 4)</h3>
+            <table>
+                <tr><td style="width:170px;"><strong>What it controls</strong></td><td>How many bidders compete in each auction round</td></tr>
+                <tr><td><strong>Range</strong></td><td>2 to 10 bidders</td></tr>
+                <tr><td><strong>Effect on strategies</strong></td><td>More bidders → MORE competition → LESS bid shading → bids closer to true values</td></tr>
+                <tr><td><strong>Effect on revenue</strong></td><td>More bidders → HIGHER seller revenue</td></tr>
+                <tr><td><strong>Effect on profit</strong></td><td>More bidders → LOWER winner's profit</td></tr>
+            </table>
+
+            <div class="formula-box">
+                <div class="formula-label">Revenue Formula</div>
+                <div class="formula">E[Revenue] = V_max × (n-1) / (n+1)</div>
+            </div>
+
+            <pre>Revenue with different n (Max Valuation = 100):
+n=2:  Revenue = 33.33    n=4:  Revenue = 60.00
+n=10: Revenue = 81.82    n=20: Revenue = 90.48</pre>
+        </div>
+
+        <div class="strategy-card">
+            <h3>🔄 Simulation Rounds (Set to 1000)</h3>
+            <table>
+                <tr><td style="width:170px;"><strong>What it controls</strong></td><td>How many <strong>independent auctions</strong> are run in the Monte Carlo simulation</td></tr>
+                <tr><td><strong>Range</strong></td><td>100 to 5000</td></tr>
+                <tr><td><strong>Why it matters</strong></td><td>More rounds → results converge to <strong>theoretical predictions</strong> (Law of Large Numbers)</td></tr>
+                <tr><td><strong>Trade-off</strong></td><td>More rounds = more accurate but slower computation</td></tr>
+            </table>
+            <div class="info-box">
+                <div class="info-box-title">💡 Analogy</div>
+                <p>Like flipping a coin: 10 flips → might get 70% heads (noisy). 1000 flips → very close to 50% heads (accurate).</p>
+            </div>
+        </div>
+
+        <div class="strategy-card">
+            <h3>💰 Max Valuation (Set to 100)</h3>
+            <table>
+                <tr><td style="width:170px;"><strong>What it controls</strong></td><td>Upper bound of the <strong>Uniform distribution</strong> for bidder valuations</td></tr>
+                <tr><td><strong>Distribution</strong></td><td>Each bidder's private value ~ <strong>Uniform[0, 100]</strong></td></tr>
+                <tr><td><strong>Meaning</strong></td><td>Each bidder's true value is a random number between 0 and 100</td></tr>
+                <tr><td><strong>Effect</strong></td><td>Scaling factor — all results scale proportionally</td></tr>
+            </table>
+        </div>
+
+        <!-- ========== BUTTONS ========== -->
+        <h2>1.4 — Action Buttons</h2>
+
+        <div class="comparison-grid">
+            <div class="comparison-item">
+                <h4>▶️ Run Simulation</h4>
+                <p>Runs the selected auction type with chosen strategies for the specified number of rounds. Produces KPI cards, charts, tables, and sample round breakdowns.</p>
+            </div>
+            <div class="comparison-item">
+                <h4>⚖️ Compare All Auctions</h4>
+                <p>Runs <strong>ALL THREE</strong> auction types with the same settings and compares side-by-side. Tests the <strong>Revenue Equivalence Theorem</strong>.</p>
+            </div>
+        </div>
+
+        <!-- ========== SUMMARY ========== -->
+        <h2>1.5 — How All Terms Connect</h2>
+
+        <pre>┌─────────────────────────────────────────────────────┐
+│                 THE AUCTION GAME                     │
+├─────────────────────────────────────────────────────┤
+│  PLAYERS: 4 Bidders (each with a private value)     │
+│  VALUES: Drawn randomly from Uniform[0, 100]        │
+│                                                     │
+│  RULES: Determined by Auction Type                  │
+│    ├─ First-Price → Pay your bid                    │
+│    ├─ Vickrey     → Pay 2nd-highest bid             │
+│    └─ English     → Ascending, last one wins        │
+│                                                     │
+│  STRATEGIES: How each bidder decides their bid      │
+│    ├─ Truthful      → bid = value     (best in SP)  │
+│    ├─ BNE Optimal   → bid = (n-1)/n × value  (NE)  │
+│    ├─ Aggressive    → bid = 0.95 × value            │
+│    ├─ Conservative  → bid = 0.60 × value            │
+│    ├─ Risk Averse   → bid = adjusted by CRRA        │
+│    └─ Random        → bid = random(0.5,1.0) × val   │
+│                                                     │
+│  REPEATED: 1000 times → Statistical averages        │
+│  MEASURE: Who wins? How much profit? Is it fair?    │
+└─────────────────────────────────────────────────────┘</pre>
+
+
+        <!-- ============================================ -->
+        <!--       PART 2: ROUND 4 ANALYSIS               -->
+        <!-- ============================================ -->
+
+        <div class="section-header page-break">
+            <h1>Part 2: Round 4 — Detailed Analysis</h1>
+            <p>Breaking down every element of a sample auction round</p>
+        </div>
+
+        <h2>2.1 — What is "Round 4"?</h2>
+
+        <p>This is the <strong>4th auction</strong> out of 1000 simulation rounds. In each round:</p>
+        <ol style="margin-left: 2rem; margin-bottom: 1.5rem;">
+            <li>Each bidder gets a <strong>new random valuation</strong> (how much they truly value the item)</li>
+            <li>Each bidder <strong>calculates their bid</strong> based on their strategy</li>
+            <li>The <strong>highest bidder wins</strong> and pays their own bid (First-Price rules)</li>
+            <li>Results are recorded</li>
+        </ol>
+
+        <!-- ROUND DISPLAY -->
+        <div class="round-display">
+            <div class="round-header-display">▶ Round 4</div>
+            
+            <div class="bidder-row winner-row">
+                <span class="b-dot" style="background: #3182ce;"></span>
+                <span class="b-name">Truthful</span>
+                <span class="b-vals">v:38.67 → b:38.67</span>
+                <span class="b-won">WON → paid 38.67 (π=0)</span>
+            </div>
+            <div class="bidder-row">
+                <span class="b-dot" style="background: #d69e2e;"></span>
+                <span class="b-name">BNE Optimal (Shaded)</span>
+                <span class="b-vals">v:17.75 → b:13.31</span>
+            </div>
+            <div class="bidder-row">
+                <span class="b-dot" style="background: #38a169;"></span>
+                <span class="b-name">Conservative</span>
+                <span class="b-vals">v:44.19 → b:26.51</span>
+            </div>
+            <div class="bidder-row">
+                <span class="b-dot" style="background: #805ad5;"></span>
+                <span class="b-name">Aggressive</span>
+                <span class="b-vals">v:38.79 → b:36.85</span>
+            </div>
+        </div>
+
+        <h2>2.2 — All 4 Bidders Explained in Detail</h2>
+
+        <!-- BIDDER 1 -->
+        <h3>🔵 Bidder 1: Truthful — v:38.67 → b:38.67 — WON → paid 38.67 (π=0)</h3>
+
+        <table>
+            <thead><tr><th>Symbol</th><th>Meaning</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>🔵 (blue dot)</td><td>Color code for Truthful strategy</td><td>—</td></tr>
+                <tr><td><strong>Truthful</strong></td><td>Strategy name — bids exactly their true value</td><td>bid = 100% of value</td></tr>
+                <tr><td><strong>v:38.67</strong></td><td><strong>v = Valuation</strong> — this bidder's TRUE private value for the item. Randomly generated from Uniform[0, 100]. This means the item is worth ₹38.67 to this bidder.</td><td>38.67</td></tr>
+                <tr><td><strong>→</strong></td><td>"leads to" / "results in"</td><td>—</td></tr>
+                <tr><td><strong>b:38.67</strong></td><td><strong>b = Bid</strong> — the amount actually submitted. Since Truthful: bid = value</td><td>38.67</td></tr>
+                <tr><td><strong>WON</strong></td><td>🏆 Won the auction because bid (38.67) was HIGHEST among all 4</td><td>—</td></tr>
+                <tr><td><strong>paid 38.67</strong></td><td>In First-Price auction, winner pays their own bid</td><td>38.67</td></tr>
+                <tr><td><strong>π=0</strong></td><td><strong>π (pi) = Profit</strong> = Valuation − Price Paid = 38.67 − 38.67</td><td><strong>₹0</strong></td></tr>
+            </tbody>
+        </table>
+
+        <div class="info-box red">
+            <div class="info-box-title">🚨 Key Insight</div>
+            <p>This perfectly demonstrates <strong>WHY truthful bidding is a BAD strategy in First-Price auctions!</strong> 
+            The bidder won ✅ but profit is ZERO ❌. They paid exactly what the item was worth to them. 
+            <strong>Winning with zero profit is like not winning at all.</strong></p>
+        </div>
+
+        <!-- BIDDER 2 -->
+        <h3>🟠 Bidder 2: BNE Optimal (Shaded) — v:17.75 → b:13.31</h3>
+
+        <table>
+            <thead><tr><th>Symbol</th><th>Meaning</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td><strong>v:17.75</strong></td><td>True valuation = ₹17.75</td><td>17.75</td></tr>
+                <tr><td><strong>b:13.31</strong></td><td>Bid submitted = ₹13.31</td><td>13.31</td></tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <div class="info-box-title">📐 Math Verification</div>
+            <pre style="background: transparent; color: inherit; padding: 0; margin: 0;">Formula: bid = ((n-1)/n) × value
+         bid = (3/4) × 17.75
+         bid = 0.75 × 17.75
+         bid = 13.3125 ≈ 13.31  ✅</pre>
+        </div>
+
+        <table>
+            <tr><td style="width:160px;"><strong>Did they win?</strong></td><td><strong>NO</strong> — bid of 13.31 was NOT the highest</td></tr>
+            <tr><td><strong>Profit</strong></td><td>₹0 (losers always get zero)</td></tr>
+            <tr><td><strong>Was strategy wrong?</strong></td><td><strong>NO!</strong> The valuation was just low (17.75). Even the perfect strategy can't win with a low value. Over 1000 rounds, this strategy maximizes <strong>expected</strong> profit.</td></tr>
+        </table>
+
+        <!-- BIDDER 3 -->
+        <h3>🟢 Bidder 3: Conservative — v:44.19 → b:26.51</h3>
+
+        <table>
+            <thead><tr><th>Symbol</th><th>Meaning</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td><strong>v:44.19</strong></td><td>True valuation = ₹44.19 (<strong>HIGHEST among all 4 bidders!</strong> ⭐)</td><td>44.19</td></tr>
+                <tr><td><strong>b:26.51</strong></td><td>Bid submitted = ₹26.51</td><td>26.51</td></tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <div class="info-box-title">📐 Math Verification</div>
+            <pre style="background: transparent; color: inherit; padding: 0; margin: 0;">Formula: bid = 0.60 × value
+         bid = 0.60 × 44.19
+         bid = 26.514 ≈ 26.51  ✅</pre>
+        </div>
+
+        <div class="info-box red">
+            <div class="info-box-title">🚨 Efficiency Failure!</div>
+            <p>This bidder had the <strong>HIGHEST VALUATION</strong> (44.19) but <strong>LOST</strong> because they shaded too much!
+            The item was <strong>MISALLOCATED</strong> → this is called <strong>allocative inefficiency</strong>.
+            If they had won, profit = 44.19 − 26.51 = ₹17.68 (great profit!)</p>
+        </div>
+
+        <!-- BIDDER 4 -->
+        <h3>🟣 Bidder 4: Aggressive — v:38.79 → b:36.85</h3>
+
+        <table>
+            <thead><tr><th>Symbol</th><th>Meaning</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td><strong>v:38.79</strong></td><td>True valuation = ₹38.79</td><td>38.79</td></tr>
+                <tr><td><strong>b:36.85</strong></td><td>Bid submitted = ₹36.85</td><td>36.85</td></tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <div class="info-box-title">📐 Math Verification</div>
+            <pre style="background: transparent; color: inherit; padding: 0; margin: 0;">Formula: bid = 0.95 × value
+         bid = 0.95 × 38.79
+         bid = 36.8505 ≈ 36.85  ✅</pre>
+        </div>
+
+        <table>
+            <tr><td style="width:160px;"><strong>Did they win?</strong></td><td><strong>NO</strong> — bid of 36.85 < 38.67 (Truthful's bid)</td></tr>
+            <tr><td><strong>Close call</strong></td><td>Almost won! Lost by only 38.67 − 36.85 = ₹1.82</td></tr>
+            <tr><td><strong>If they had won</strong></td><td>Profit = 38.79 − 36.85 = only ₹1.94 (tiny margin)</td></tr>
+        </table>
+
+        <!-- ========== SUMMARY TABLE ========== -->
+        <h2>2.3 — Complete Round 4 Summary Table</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Bidder</th>
+                    <th>Strategy</th>
+                    <th>Valuation (v)</th>
+                    <th>Bid (b)</th>
+                    <th>Shade %</th>
+                    <th>Won?</th>
+                    <th>Paid</th>
+                    <th>Profit (π)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="background: rgba(56, 161, 105, 0.1);">
+                    <td>🔵 Bidder 1</td>
+                    <td>Truthful</td>
+                    <td>38.67</td>
+                    <td>38.67</td>
+                    <td>0%</td>
+                    <td><strong>✅ YES</strong></td>
+                    <td>38.67</td>
+                    <td><strong>₹0.00</strong></td>
+                </tr>
+                <tr>
+                    <td>🟠 Bidder 2</td>
+                    <td>BNE Optimal</td>
+                    <td>17.75</td>
+                    <td>13.31</td>
+                    <td>25%</td>
+                    <td>❌ No</td>
+                    <td>0</td>
+                    <td>₹0.00</td>
+                </tr>
+                <tr>
+                    <td>🟢 Bidder 3</td>
+                    <td>Conservative</td>
+                    <td><strong>44.19 ⭐</strong></td>
+                    <td>26.51</td>
+                    <td>40%</td>
+                    <td>❌ No</td>
+                    <td>0</td>
+                    <td>₹0.00</td>
+                </tr>
+                <tr>
+                    <td>🟣 Bidder 4</td>
+                    <td>Aggressive</td>
+                    <td>38.79</td>
+                    <td>36.85</td>
+                    <td>5%</td>
+                    <td>❌ No</td>
+                    <td>0</td>
+                    <td>₹0.00</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ========== LESSONS ========== -->
+        <h2>2.4 — Game Theory Lessons from Round 4</h2>
+
+        <div class="info-box red">
+            <div class="info-box-title">Lesson 1: Truthful Bidding Wins but Earns Nothing</div>
+            <p>Truthful: WON with π = 0. This is why truthful bidding is <strong>NOT a Nash Equilibrium</strong> in First-Price auctions!</p>
+        </div>
+
+        <div class="info-box yellow">
+            <div class="info-box-title">Lesson 2: Conservative Lost Despite Highest Value</div>
+            <p>Conservative had v = 44.19 (highest!) but bid only 26.51 → <strong>LOST</strong>. The item was <strong>MISALLOCATED</strong> → Inefficiency!</p>
+        </div>
+
+        <div class="info-box green">
+            <div class="info-box-title">Lesson 3: BNE Optimal Was Correct Despite Losing</div>
+            <p>BNE's strategy was mathematically optimal (bid 75% of value). Low valuation (17.75) meant they couldn't compete. Over 1000 rounds, this strategy performs BEST on average.</p>
+        </div>
+
+        <div class="info-box purple">
+            <div class="info-box-title">Lesson 4: The Fundamental Strategic Trade-Off</div>
+            <pre style="background:transparent; color:inherit; padding:0; margin:0;">  Bid Higher → Win more often → Profit less per win
+  Bid Lower  → Win less often → Profit more per win
+  
+  Nash Equilibrium finds the PERFECT balance!</pre>
+        </div>
+
+        <!-- ========== GLOSSARY ========== -->
+        <h2 class="page-break">2.5 — Glossary of All Symbols</h2>
+
+        <div class="glossary-item">
+            <span class="glossary-term">v</span>
+            <span class="glossary-def"><strong>Valuation</strong> — how much the item is truly worth to this bidder (private, random)</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">b</span>
+            <span class="glossary-def"><strong>Bid</strong> — the actual amount submitted in the auction</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">→</span>
+            <span class="glossary-def">"results in" / "maps to" — strategy converts value into a bid</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">v → b</span>
+            <span class="glossary-def">"Valuation maps to Bid" — shows the input and output of the strategy function</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">WON</span>
+            <span class="glossary-def">This bidder submitted the highest bid and won the auction</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">paid</span>
+            <span class="glossary-def">The price the winner actually pays (in FPSB = their own bid)</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">π (pi)</span>
+            <span class="glossary-def"><strong>Profit</strong> = Valuation − Price Paid (also called "surplus" or "payoff")</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">π=0</span>
+            <span class="glossary-def">Zero profit — the winner paid exactly their valuation</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">Colored dots</span>
+            <span class="glossary-def">Visual identifier matching the strategy to its color in charts</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">Round 4</span>
+            <span class="glossary-def">The 4th independent auction in the simulation sequence</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">n</span>
+            <span class="glossary-def">Number of bidders in the auction</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">BNE</span>
+            <span class="glossary-def">Bayesian Nash Equilibrium — optimal strategy under incomplete information</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">FPSB</span>
+            <span class="glossary-def">First-Price Sealed-Bid auction</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">CRRA</span>
+            <span class="glossary-def">Constant Relative Risk Aversion — a utility function model</span>
+        </div>
+        <div class="glossary-item">
+            <span class="glossary-term">IPV</span>
+            <span class="glossary-def">Independent Private Values — each bidder's value is private and independent</span>
+        </div>
+
+        <!-- ========== VIVA REFERENCE ========== -->
+        <h2>2.6 — Viva-Ready Quick Reference</h2>
+
+        <table>
+            <thead>
+                <tr><th style="width:45%;">If asked...</th><th>Answer</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>"Why does BNE shade bids?"</td><td>To maximize expected profit — bidding true value in FPSB gives zero profit</td></tr>
+                <tr><td>"Why is truthful bidding optimal in Vickrey?"</td><td>Because you never pay your own bid — you pay the 2nd highest, so truthful bidding can't hurt you</td></tr>
+                <tr><td>"What is Revenue Equivalence?"</td><td>Under IPV + risk-neutral + symmetric bidders, all auction formats give the seller the SAME average revenue</td></tr>
+                <tr><td>"Why more bidders = more revenue?"</td><td>More competition → less bid shading → bids closer to true values → seller gets more</td></tr>
+                <tr><td>"What breaks Revenue Equivalence?"</td><td>Risk aversion, asymmetric bidders, correlated values, budget constraints</td></tr>
+                <tr><td>"What's the Nash Equilibrium here?"</td><td>In FPSB: bid = (n-1)/n × v. No bidder can improve by changing only their own strategy.</td></tr>
+                <tr><td>"Why did Truthful win with π=0?"</td><td>In FPSB you pay your own bid. Bidding your full value means all surplus goes to the seller.</td></tr>
+                <tr><td>"Why did Conservative lose despite highest value?"</td><td>They shaded too much (60%), so their bid was lower than Truthful's bid despite having a higher value — causing inefficiency.</td></tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</body>
+</html>
